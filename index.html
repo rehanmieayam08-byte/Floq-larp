@@ -81,7 +81,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 </style></head>
 <body><div id="app"></div><div class="ov" id="ov"><div class="sh" id="sh"></div></div><div id="ptr">${I_REFRESH}</div><div id="toast"></div>
 <script>
-const DAY=864e5,INIT=503075186;
+const HR=36e5,INIT=54621862;
 const I={
  search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>',
  bell:'<svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg>',
@@ -99,23 +99,23 @@ const I={
  wallet:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 6V4H6M17 13h2"/></svg>',
  refresh:'<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8m0-5v5h-5"/></svg>'};
 const COINS=[['BTC','Bitcoin',1488623722,-.12,'#f7931a'],['USDT','Tether USDT',17933,-.2,'#26a17b'],['ETH','Ethereum',52480000,.8,'#627eea'],['BNB','BNB',10250000,.35,'#f3ba2f'],['SOL','Solana',2890000,1.4,'#9945ff'],['XRP','XRP',38200,-.6,'#2b2f36'],['DOGE','Dogecoin',2650,2.1,'#c2a633']];
-const def=()=>({v:2,bal:INIT,modal:210744873,profit:128975861,rate:.5,last:Date.now(),tx:[{t:Date.now(),type:'Saldo Awal',amt:INIT,bal:INIT,note:'Saldo awal'}],fav:{BTC:1},hide:0});
+const def=()=>({v:3,bal:INIT,modal:98809850,profit:1976197,rate:.5,int:12*HR,last:Date.now(),tx:[{t:Date.now(),type:'Saldo Awal',amt:INIT,bal:INIT,note:'Saldo awal'}],fav:{BTC:1},hide:0});
 let S,tab='home',sub='all',q='';
 try{S=JSON.parse(localStorage.getItem('floqlarp')||'null')}catch(e){}
-{const o=S;S=Object.assign(def(),o||{});if(o&&!o.v){S.v=2;S.modal=210744873;S.profit=128975861;S.tx.forEach(x=>{x.note=(x.note||'').replace(/ virtual/g,'')});save()}}
+{const o=S;S=Object.assign(def(),o||{});if(o&&o.v!==3){S=def();save()}}
 const save=()=>{try{localStorage.setItem('floqlarp',JSON.stringify(S))}catch(e){}};
 const R=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
 const $=s=>document.querySelector(s);
 const D=t=>new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 function log(type,amt,note){S.tx.unshift({t:Date.now(),type,amt,bal:S.bal,note});S.tx=S.tx.slice(0,500)}
-function accrue(){let n=Math.floor((Date.now()-S.last)/DAY),c=0;if(n<1)return 0;if(n>365){n=365;S.last=Date.now()-n*DAY}
- for(let i=0;i<n;i++){const g=Math.round(S.bal*S.rate/100);S.bal+=g;S.profit+=g;S.last+=DAY;c++;S.tx.unshift({t:S.last,type:'Keuntungan Harian',amt:g,bal:S.bal,note:'Bunga majemuk '+S.rate+'%'})}
+function accrue(){let n=Math.floor((Date.now()-S.last)/S.int),c=0;if(n<1)return 0;if(n>1000){n=1000;S.last=Date.now()-n*S.int}
+ for(let i=0;i<n;i++){const g=Math.round(S.bal*S.rate/100);S.bal+=g;S.profit+=g;S.last+=S.int;c++;S.tx.unshift({t:S.last,type:'Keuntungan Harian',amt:g,bal:S.bal,note:'Bunga majemuk '+S.rate+'%'})}
  S.tx=S.tx.slice(0,500);save();return c}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600)}
 function sheet(h){$('#sh').innerHTML=h;$('#ov').classList.add('show')}
 function closeS(){$('#ov').classList.remove('show')}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeS()});
-function cdText(){const ms=Math.max(0,S.last+DAY-Date.now()),s=Math.floor(ms/1e3);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')}
+function cdText(){const ms=Math.max(0,S.last+S.int-Date.now()),s=Math.floor(ms/1e3);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')}
 function pf(){const p=S.profit,pc=S.modal?p/S.modal*100:0;return {p,pc}}
 function txRows(a){return a.length?a.map(x=>`<div class="tx"><div><b>${x.type}</b><small>${D(x.t)} · ${x.note||''}</small></div><div class="a ${x.amt>=0?'pos':'neg'}">${x.amt>=0?'+':'−'}${R(Math.abs(x.amt))}<small>Saldo ${R(x.bal)}</small></div></div>`).join(''):'<div class="empty">Belum ada transaksi</div>'}
 function head(){const {p,pc}=pf();return `<div class="top"><div class="logo"><svg width="34" height="34" viewBox="0 0 34 34"><path d="M4 6h20M8 13h20M4 20h14M10 27h6" stroke="#5cff3c" stroke-width="4" stroke-linecap="round"/></svg>FLOQ</div>
@@ -140,8 +140,8 @@ let wc='Semua';
 function wo(){const l=PROMOS.map((p,i)=>({p,i})).filter(x=>wc==='Semua'||x.p.c===wc);
  return `<div class="wo"><div class="wh"><b>What’s On</b><button data-a="woall">Lihat Semua</button></div><div class="chs">${['Semua','Trading','Deposit','Informasi'].map(c=>`<button class="${wc===c?'on':''}" data-a="wochip" data-v="${c}">${c}</button>`).join('')}</div><div class="car" id="car">${l.map(x=>`<div class="sl" data-a="promo" data-v="${x.i}"><div class="br"><svg width="18" height="18" viewBox="0 0 34 34"><path d="M4 6h20M8 13h20M4 20h14M10 27h6" stroke="#a6f08a" stroke-width="4" stroke-linecap="round"/></svg>FLOQ</div><h4>${x.p.t}</h4><div class="bg"><span>${x.p.n}</span><small>${x.p.u}</small></div><div class="dt">${x.p.d}</div><div class="tk"><small>${x.p.k[0]}</small>${x.p.k[1]}</div><div class="gm">${x.p.i}</div></div>`).join('')}</div><div class="dots" id="dots">${l.map((x,j)=>`<button class="${j?'':'on'}" data-a="dot" data-v="${j}"></button>`).join('')}</div></div>`}
 function disc(){const l=COINS.filter(c=>(c[0]+c[1]).toLowerCase().includes(q.toLowerCase()));return head()+`<div class="pg"><h2>Discover</h2><div class="mut">Harga ilustrasi, bukan data pasar nyata.</div></div><div class="sheetw" style="margin-top:0"><input class="srch" id="q" placeholder="Cari aset…" value="${q}">${coins(l)}</div>`}
-function trd(){const r=S.rate/100,pr=[7,30,90,180,365].map(d=>`<div class="tx"><div><b>${d} hari</b><small>Proyeksi bunga majemuk</small></div><div class="a pos">${R(S.bal*Math.pow(1+r,d))}<small>+${R(S.bal*(Math.pow(1+r,d)-1))}</small></div></div>`).join('');
- return head()+`<div class="pg"><h2>Trade</h2><div class="mut">Tidak ada trading sungguhan. Ini proyeksi saldo dengan ${String(S.rate).replace('.',',')}% per 24 jam.</div><div class="card">${pr}</div><button class="cta alt" data-a="accr">Lihat rincian keuntungan terbayar</button></div>`}
+function trd(){const r=S.rate/100,k=24*HR/S.int,pr=[7,30,90,180,365].map(d=>`<div class="tx"><div><b>${d} hari</b><small>Proyeksi bunga majemuk</small></div><div class="a pos">${R(S.bal*Math.pow(1+r,d*k))}<small>+${R(S.bal*(Math.pow(1+r,d*k)-1))}</small></div></div>`).join('');
+ return head()+`<div class="pg"><h2>Trade</h2><div class="mut">Tidak ada trading sungguhan. Ini proyeksi saldo dengan ${String(S.rate).replace('.',',')}% per ${String(S.int/HR).replace('.',',')} jam.</div><div class="card">${pr}</div><button class="cta alt" data-a="accr">Lihat rincian keuntungan terbayar</button></div>`}
 function wal(){const {p,pc}=pf();return head()+`<div class="pg"><h2>Dompet</h2><div class="card"><div class="mut">Saldo</div><div style="font-size:30px;font-weight:700">${R(S.bal)}</div><div class="mut" style="margin-top:6px">Untung: <span class="${p<0?'neg':'pos'}">${R(p)} (${pc.toFixed(1).replace('.',',')}%)</span></div>
  <div class="row2" style="padding:14px 0 0"><button class="big" data-a="topup">${I.plus}Isi</button><button class="big" data-a="wd">${I.out}Tarik</button></div></div>
  <h2 style="font-size:18px;margin-top:22px">Riwayat Transaksi</h2><div class="card" style="margin-top:8px">${txRows(S.tx.slice(0,30))}</div><button class="cta alt" data-a="hist">Lihat semua riwayat (${S.tx.length})</button></div>`}
@@ -159,8 +159,8 @@ function doGo(k){const a=num($('#amt').value),er=$('#er');if(!a){er.textContent=
   if(k==='wd'){S.bal-=a;log('Penarikan',-a,'Penarikan')}
   else{const to=($('#to').value||'').trim();if(!to){er.textContent='Isi nama penerima.';return}S.bal-=a;log('Transfer',-a,'Ke '+to+' (fiktif)')}}
  save();closeS();render();toast('Berhasil: '+R(a))}
-function adminSheet(){sheet(`<h3>Menu Admin</h3><div class="mut">Atur simulasi roleplay.</div><label>Atur saldo (Rp)</label><input id="ab" inputmode="numeric" value="${Math.round(S.bal).toLocaleString('id-ID')}"><label>Keuntungan saat ini (Rp)</label><input id="ap" inputmode="numeric" value="${Math.round(S.profit).toLocaleString('id-ID')}"><label>Persentase keuntungan per 24 jam (%)</label><input id="ar" inputmode="decimal" value="${S.rate}">
- <div class="err" id="er"></div><button class="cta" data-a="asave">Simpan Pengaturan</button><button class="cta alt" data-a="aday">Simulasi +1 hari (tes bunga)</button><button class="cta dng" data-a="areset">Reset semua data</button><button class="cta alt" data-a="close">Tutup</button>`)
+function adminSheet(){sheet(`<h3>Menu Admin</h3><div class="mut">Atur simulasi roleplay.</div><label>Atur saldo (Rp)</label><input id="ab" inputmode="numeric" value="${Math.round(S.bal).toLocaleString('id-ID')}"><label>Keuntungan saat ini (Rp)</label><input id="ap" inputmode="numeric" value="${Math.round(S.profit).toLocaleString('id-ID')}"><label>Persentase keuntungan per periode (%)</label><input id="ar" inputmode="decimal" value="${S.rate}"><label>Interval keuntungan (jam)</label><input id="ai" inputmode="decimal" value="${String(S.int/HR).replace('.',',')}">
+ <div class="err" id="er"></div><button class="cta" data-a="asave">Simpan Pengaturan</button><button class="cta alt" data-a="aday">Simulasi +1 periode (tes bunga)</button><button class="cta dng" data-a="areset">Reset semua data</button><button class="cta alt" data-a="close">Tutup</button>`)
  const b=$('#ab');b.oninput=()=>{const n=b.value.replace(/\D/g,'');b.value=n?(+n).toLocaleString('id-ID'):''};const p2=$('#ap');p2.oninput=()=>{const n=p2.value.replace(/\D/g,'');p2.value=n?(+n).toLocaleString('id-ID'):''}}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,v=el.dataset.v;
  switch(a){
@@ -181,15 +181,15 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
  case'hist':sheet(`<h3>Riwayat Transaksi</h3>${txRows(S.tx)}<button class="cta alt" data-a="close">Tutup</button>`);break;
  case'accr':sheet(`<h3>Keuntungan Harian</h3>${txRows(S.tx.filter(x=>x.type==='Keuntungan Harian'))}<button class="cta alt" data-a="close">Tutup</button>`);break;
  case'ref':{const code='LARP-'+(S.tx[S.tx.length-1].t%100000).toString(36).toUpperCase();try{navigator.clipboard.writeText(code)}catch(x){}sheet(`<h3>Referal (Fiktif)</h3><div class="mut">Kode roleplay kamu. Tidak ada bonus nyata maupun virtual.</div><div class="card" style="text-align:center;font-size:26px;font-weight:800;color:var(--neon)">${code}</div><button class="cta" data-a="close">Oke</button>`);break}
- case'reward':sheet(`<h3>Reward</h3><div class="mut">Tidak ada bonus instan di FLOQ LARP. Saldo hanya bertambah lewat keuntungan ${String(S.rate).replace('.',',')}% tiap 24 jam, saat periode selesai.</div><div class="card"><div class="mut">Periode berikutnya dalam</div><div id="cd2" style="font-size:30px;font-weight:700;color:var(--neon)">${cdText()}</div></div><button class="cta" data-a="close">Mengerti</button>`);break;
+ case'reward':sheet(`<h3>Reward</h3><div class="mut">Tidak ada bonus instan di FLOQ LARP. Saldo hanya bertambah lewat keuntungan ${String(S.rate).replace('.',',')}% tiap ${String(S.int/HR).replace('.',',')} jam, saat periode selesai.</div><div class="card"><div class="mut">Periode berikutnya dalam</div><div id="cd2" style="font-size:30px;font-weight:700;color:var(--neon)">${cdText()}</div></div><button class="cta" data-a="close">Mengerti</button>`);break;
  case'wochip':wc=v;render();break;
  case'woall':sheet(`<h3>Semua Promo</h3>${PROMOS.map((p,i)=>`<div class="tx" data-a="promo" data-v="${i}" style="cursor:pointer"><div><b>${p.t} ${p.n} ${p.u}</b><small>${p.c} · ${p.d}</small></div></div>`).join('')}<button class="cta alt" data-a="close">Tutup</button>`);break;
  case'promo':{const p=PROMOS[v];sheet(`<h3>${p.i} ${p.t} ${p.n} ${p.u}</h3><div class="mut">${p.c} · ${p.d}</div><div class="card mut">Promo ini hanya tampilan di aplikasi roleplay dan tidak mengubah saldo.</div><button class="cta" data-a="close">Mengerti</button>`);break}
  case'dot':{const c=$('#car');c.scrollTo({left:v*(c.children[0].offsetWidth+12),behavior:'smooth'});break}
  case'banner':toast('FLOQ LARP: aplikasi roleplay, bukan layanan keuangan resmi');break;
- case'asave':{const b=num($('#ab').value),pr=num($('#ap').value),r=parseFloat(String($('#ar').value).replace(',','.')),er=$('#er');if(!(r>=0&&r<=100)){er.textContent='Persentase harus 0–100.';return}
-  const d=b-S.bal;if(d!==0){S.bal=b;log('Atur Admin',d,'Saldo diatur admin')}S.profit=pr;S.rate=r;save();closeS();render();toast('Pengaturan disimpan');break}
- case'aday':S.last-=DAY;{const c=accrue();render();toast(c?'+1 periode keuntungan diterapkan':'Tidak ada perubahan')}closeS();break;
+ case'asave':{const b=num($('#ab').value),pr=num($('#ap').value),r=parseFloat(String($('#ar').value).replace(',','.')),iv=parseFloat(String($('#ai').value).replace(',','.')),er=$('#er');if(!(iv>=0.01&&iv<=720)){er.textContent='Interval 0,01 sampai 720 jam.';return}if(!(r>=0&&r<=100)){er.textContent='Persentase harus 0–100.';return}
+  const d=b-S.bal;if(d!==0){S.bal=b;log('Atur Admin',d,'Saldo diatur admin')}S.profit=pr;S.rate=r;S.int=Math.round(iv*HR);save();closeS();render();toast('Pengaturan disimpan');break}
+ case'aday':S.last-=S.int;{const c=accrue();render();toast(c?'+1 periode keuntungan diterapkan':'Tidak ada perubahan')}closeS();break;
  case'areset':if(el.dataset.c){S=def();save();closeS();render();toast('Data direset')}else{el.dataset.c=1;el.textContent='Ketuk lagi untuk konfirmasi reset'}break;
  }});
 accrue();render();
@@ -200,6 +200,6 @@ addEventListener('touchstart',e=>{pd=0;pl=document.scrollingElement.scrollTop<=0
 addEventListener('touchmove',e=>{if(!pl)return;const d=e.touches[0].clientY-ty,p=$('#ptr');if(d>0&&document.scrollingElement.scrollTop<=0){pd=Math.min(d*.5,90);p.style.transition='none';p.style.transform='translateY('+(pd-20)+'px) rotate('+(pd*4)+'deg)'}else{pd=0;p.style.transition='transform .2s';p.style.transform='translateY(-120px)'}},{passive:true});
 addEventListener('touchend',()=>{if(!pl)return;pl=false;if(pd>=60)doRefresh();else{const p=$('#ptr');p.style.transition='transform .2s';p.style.transform='translateY(-120px)'}pd=0});
 document.addEventListener('scroll',e=>{const c=e.target;if(!c||c.id!=='car')return;const i=Math.round(c.scrollLeft/(c.children[0].offsetWidth+12));document.querySelectorAll('#dots button').forEach((d,j)=>d.classList.toggle('on',j===i))},true);
-setInterval(()=>{const c=$('#cd'),c2=$('#cd2');if(Date.now()-S.last>=DAY){if(accrue()){render();toast('Keuntungan harian masuk')}}else{if(c)c.textContent=cdText();if(c2)c2.textContent=cdText()}},1000);
+setInterval(()=>{const c=$('#cd'),c2=$('#cd2');if(Date.now()-S.last>=S.int){if(accrue()){render();toast('Keuntungan harian masuk')}}else{if(c)c.textContent=cdText();if(c2)c2.textContent=cdText()}},1000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
