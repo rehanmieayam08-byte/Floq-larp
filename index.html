@@ -102,7 +102,7 @@ const COINS=[['BTC','Bitcoin',1488623722,-.12,'#f7931a'],['USDT','Tether USDT',1
 const def=()=>({v:3,bal:INIT,modal:98809850,profit:1976197,rate:.5,int:12*HR,last:Date.now(),tx:[{t:Date.now(),type:'Saldo Awal',amt:INIT,bal:INIT,note:'Saldo awal'}],fav:{BTC:1},hide:0});
 let S,tab='home',sub='all',q='';
 try{S=JSON.parse(localStorage.getItem('floqlarp')||'null')}catch(e){}
-{const o=S;S=Object.assign(def(),o||{});if(o&&o.v!==3){S=def();save()}}
+{const o=S;S=Object.assign(def(),o||{});if(o&&o.v!==3){S=def();try{localStorage.setItem('floqlarp',JSON.stringify(S))}catch(e){}}}
 const save=()=>{try{localStorage.setItem('floqlarp',JSON.stringify(S))}catch(e){}};
 const R=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
 const $=s=>document.querySelector(s);
